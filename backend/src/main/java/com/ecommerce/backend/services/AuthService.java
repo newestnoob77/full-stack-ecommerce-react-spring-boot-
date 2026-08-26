@@ -5,12 +5,14 @@ import com.ecommerce.backend.dto.LoginResponse;
 import com.ecommerce.backend.dto.RegisterRequest;
 import com.ecommerce.backend.dto.UserResponse;
 import com.ecommerce.backend.exception.InvalidCredentialException;
+import com.ecommerce.backend.model.Role;
 import com.ecommerce.backend.model.User;
 import com.ecommerce.backend.repository.UserRepository;
 import com.ecommerce.backend.security.JwtService;
 
 import lombok.RequiredArgsConstructor;
 
+import java.util.Set;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class AuthService {
                 .lastName(request.getLastName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
+                .roles(Set.of(Role.CUSTOMER))
                 .enabled(true)
                 .emailVerified(false)
                 .build();
@@ -41,7 +44,7 @@ public class AuthService {
         if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
             throw new InvalidCredentialException("Invalid  password");
         }
-         String token = jwtService.generateToken(user.getId());
+         String token = jwtService.generateToken(user.getEmail());
 
         UserResponse userResponse = UserResponse.builder()
         .id(user.getId())

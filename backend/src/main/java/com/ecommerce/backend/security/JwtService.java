@@ -8,6 +8,7 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
@@ -26,13 +27,21 @@ public class JwtService {
     private SecretKey getSigningKey(){
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
-    public String generateToken(String userId){
+    public String generateToken(String email){
         Date now = new Date();
         return Jwts.builder()
-        .subject(userId)
+        .subject(email)
         .issuedAt(now)
         .expiration(new Date(now.getTime()+expirationTime))
         .signWith(getSigningKey())
         .compact();
+    }
+    public Claims getClaims(String token){
+        return Jwts.parser().verifyWith(getSigningKey()).build()
+        .parseSignedClaims(token).getPayload();
+    }
+    
+    public String extractEmail(String token){
+        return getClaims(token).getSubject();
     }
 }
